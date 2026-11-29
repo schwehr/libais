@@ -50,6 +50,48 @@ TEST(Ais8_200_10Test, DecodeAnything) {
                    0, 0, 0, 0, 0, 0);
 }
 
+// Synthetic 256-bit EMMA warnings, following ECE/TRANS/SC.3/176 Table 2.11.
+// Dates use 8/4/5 bits and min/max use a sign bit plus eight magnitude bits.
+TEST(Ais8_200_23Test, DatesAndSignedValues) {
+  struct Example {
+    const char *payload;
+    int minimum;
+    int maximum;
+  };
+  const Example examples[] = {
+      {"81mg=5@j5ic?SHQ8;:D2o6h3TpL01eo@1lfe0B2PcD0", -5, 10},
+      {"81mg=5@j5ic?SHQ8;:D2o6h3TpL01eo@1lfe0AwOsD0", 254, -254},
+      {"81mg=5@j5ic?SHQ8;:D2o6h3TpL01eo@1lfe0B0OwD0", 0, -255},
+      {"81mg=5@j5ic?SHQ8;:D2o6h3TpL01eo@1lfe0@2gwD0", 5, 255},
+  };
+  for (const auto &example : examples) {
+    SCOPED_TRACE(example.payload);
+    const Ais8_200_23 msg(example.payload, 2);
+    ASSERT_FALSE(msg.had_error());
+    EXPECT_EQ(123456789, msg.mmsi);
+    EXPECT_EQ(26, msg.utc_year_start);
+    EXPECT_EQ(12, msg.utc_month_start);
+    EXPECT_EQ(31, msg.utc_day_start);
+    EXPECT_EQ(27, msg.utc_year_end);
+    EXPECT_EQ(1, msg.utc_month_end);
+    EXPECT_EQ(1, msg.utc_day_end);
+    EXPECT_EQ(4, msg.utc_hour_start);
+    EXPECT_EQ(5, msg.utc_min_start);
+    EXPECT_EQ(18, msg.utc_hour_end);
+    EXPECT_EQ(37, msg.utc_min_end);
+    EXPECT_DOUBLE_EQ(5, msg.position1.lng_deg);
+    EXPECT_DOUBLE_EQ(50, msg.position1.lat_deg);
+    EXPECT_DOUBLE_EQ(6, msg.position2.lng_deg);
+    EXPECT_DOUBLE_EQ(51, msg.position2.lat_deg);
+    EXPECT_EQ(4, msg.type);
+    EXPECT_EQ(example.minimum, msg.min);
+    EXPECT_EQ(example.maximum, msg.max);
+    EXPECT_EQ(3, msg.classification);
+    EXPECT_EQ(5, msg.wind_dir);
+    EXPECT_EQ(0, msg.spare2);
+  }
+}
+
 // TODO(pyrog): Test messages for 8:200:21.
 // TODO(pyrog): Test messages for 8:200:22.
 

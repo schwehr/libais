@@ -159,19 +159,14 @@ Ais8_200_23::Ais8_200_23(const char *nmea_payload, const size_t pad)
 
   bits.SeekTo(56);
 
-  // TODO(schwehr): Figure out the correct bits & test against actual messages.
-
-  // The total for the bit column in table 2.11 of ECE/TRANS/SC.3/2006/10
-  // add up to 256.  However, start date and end date fields are lists with
-  // totals of 17 bits each, but within the details, the spec refers to 18 bits
-  // for each.  It is likely the year should be one less bit.
+  // ECE/TRANS/SC.3/176 Table 2.11: each 17-bit date is 8/4/5 bits.
   utc_year_start = bits.ToUnsignedInt(56, 8);
-  utc_month_start = bits.ToUnsignedInt(65, 4);
-  utc_day_start = bits.ToUnsignedInt(69, 5);
+  utc_month_start = bits.ToUnsignedInt(64, 4);
+  utc_day_start = bits.ToUnsignedInt(68, 5);
 
   utc_year_end = bits.ToUnsignedInt(73, 8);
-  utc_month_end = bits.ToUnsignedInt(82, 4);
-  utc_day_end = bits.ToUnsignedInt(86, 5);
+  utc_month_end = bits.ToUnsignedInt(81, 4);
+  utc_day_end = bits.ToUnsignedInt(85, 5);
 
   utc_hour_start = bits.ToUnsignedInt(90, 5);
   utc_min_start = bits.ToUnsignedInt(95, 6);
@@ -182,14 +177,15 @@ Ais8_200_23::Ais8_200_23(const char *nmea_payload, const size_t pad)
   position2 = bits.ToAisPoint(167, 55);
 
   type = bits.ToUnsignedInt(222, 4);
-  // TODO(schwehr): Handle the sign bit for min and max.
+  // Values use sign-magnitude rather than two's complement.
   min = bits.ToUnsignedInt(226, 9);
+  if (min & 0x100) min = -(min & 0xff);
   max = bits.ToUnsignedInt(235, 9);
+  if (max & 0x100) max = -(max & 0xff);
   classification = bits.ToUnsignedInt(244, 2);
   wind_dir = bits.ToUnsignedInt(246, 4);
   spare2 = bits.ToUnsignedInt(250, 6);
 
-  // TODO(schwehr): The above bit counts can't work.
   assert(bits.GetRemaining() == 0);
   status = AIS_OK;
 }
