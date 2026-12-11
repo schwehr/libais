@@ -30,6 +30,16 @@ class AisTopLevelDecoders(unittest.TestCase):
 
 class Ais6Decoders(unittest.TestCase):
 
+  def testMessage6RetransmittedFlag(self):
+    # Same addressed acknowledgement, with only bit 70 changed.
+    for char, retransmitted in [('0', False), ('2', True)]:
+      with self.subTest(retransmitted=retransmitted):
+        msg = ais.decode('63m95T8uBK:' + char + '044@00P', 2)
+        self.assertIs(msg['retransmit'], not retransmitted)
+        self.assertIs(msg['retransmitted'], retransmitted)
+        self.assertEqual(257060000, msg['mmsi_dest'])
+        self.assertEqual(1, msg['fi'])
+
   def testDecodeUnknownMessage6(self):
     # !AIVDM,1,1,,B,6B?n;be:cbapalgc;i6?Ow4,2*4A'
     # TODO(schwehr): Expose the C++ Python exception to Python.
