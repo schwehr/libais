@@ -701,6 +701,7 @@ ais6_to_pydict(const char *nmea_payload, const size_t pad) {
   DictSafeSetItem(dict, "seq", msg.seq);
   DictSafeSetItem(dict, "mmsi_dest", msg.mmsi_dest);
   DictSafeSetItem(dict, "retransmit", msg.retransmit);
+  DictSafeSetItem(dict, "retransmitted", msg.was_retransmitted());
   DictSafeSetItem(dict, "spare", msg.spare);
   DictSafeSetItem(dict, "dac", msg.dac);
   DictSafeSetItem(dict, "fi", msg.fi);

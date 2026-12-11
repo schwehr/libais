@@ -591,7 +591,8 @@ class Ais6 : public AisMsg {
  public:
   int seq{};  // sequence number
   int mmsi_dest{};
-  bool retransmit{};
+  bool retransmit{};  // Legacy field: inverse of the transmitted flag.
+  bool was_retransmitted() const { return !retransmit; }
   int spare{};
   int dac{};  // dac+fi = app id
   int fi{};
